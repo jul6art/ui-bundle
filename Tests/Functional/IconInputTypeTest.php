@@ -243,7 +243,7 @@ final class IconInputTypeTest extends FormRenderingTestCase
      * ⚠️ Ce n'est pas une préférence esthétique. Une application dont le contenu Tailwind ne
      * scanne pas ce répertoire ne génère QUE les classes écrites ailleurs ; `gray` n'étant utilisé
      * nulle part dans l'écosystème, `text-gray-400` était purgée et l'icône héritait de la couleur
-     * du texte — NOIRE en clair, blanche en sombre. Mesuré chez wovex le 2026-08-24 :
+     * du texte — NOIRE en clair, blanche en sombre. Mesuré chez cereezer le 2026-08-24 :
      * `rgb(15, 23, 42)` pour une classe pourtant présente sur l'élément.
      */
     #[DataProvider('iconTypes')]
@@ -258,7 +258,7 @@ final class IconInputTypeTest extends FormRenderingTestCase
     /**
      * @param class-string<FormTypeInterface<mixed>> $type
      *                                                     L'add-on est posé en `absolute` : il RECOUVRE le champ. Sans gouttière réservée sur
-     *                                                     l'`<input>`, le texte saisi passe dessous — mesuré chez wovex le 2026-08-24 : 8 px de
+     *                                                     l'`<input>`, le texte saisi passe dessous — mesuré chez cereezer le 2026-08-24 : 8 px de
      *                                                     chevauchement sur un champ e-mail (zone de texte jusqu'à 1043 px, icône à partir de 1035).
      *
      * La classe passe par `attr` et non par le balisage : la règle centrale des thèmes de cet

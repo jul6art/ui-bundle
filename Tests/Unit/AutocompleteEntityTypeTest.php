@@ -29,14 +29,14 @@ use Symfony\Component\Form\Forms;
  *
  * A form declared `data-ui--select2-url-value` on a plain `EntityType` and believed itself AJAX: the
  * widget did search the API, but Symfony still loaded and wrote EVERY row the `query_builder`
- * allowed — 801 `<option>` for a work order picker, growing with the business (cereezer report
+ * allowed — hundreds of `<option>` in one picker, growing with the business (cereezer,
  * 2026-09-22). The test that pinned it did so on a false premise: that validation compares the
  * posted value to the rendered options. It compares it to what the choice LOADER resolves.
  *
  * ## The bound is the point
  *
- * Superp's lazy loaders resolve posted ids with a bare `findBy(['id' => $ids])`. Copied as such, a
- * form that offered "active technicians only" would accept a manager posted by hand. This type
+ * A lazy loader that resolves posted ids with a bare `findBy(['id' => $ids])` lets a form that offered
+ * "active technicians only" accept a manager posted by hand. This type
  * resolves the posted ids THROUGH the field's own `query_builder`, so what the list refused stays
  * refused.
  */
