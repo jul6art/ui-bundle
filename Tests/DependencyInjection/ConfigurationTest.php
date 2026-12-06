@@ -36,7 +36,8 @@ final class ConfigurationTest extends TestCase
 
         self::assertTrue($config['enabled']);
         self::assertSame('ui--select2', $config['select2_identifier'], 'The identifier the applications of this ecosystem register.');
-        self::assertSame(['enabled', 'select2_identifier', 'icons', 'currency_icons'], array_keys($config));
+        self::assertSame(8, $config['select2_minimum_results_for_search'], 'A list of up to seven choices opens without a search field.');
+        self::assertSame(['enabled', 'select2_identifier', 'select2_minimum_results_for_search', 'icons', 'currency_icons'], array_keys($config));
     }
 
     /**

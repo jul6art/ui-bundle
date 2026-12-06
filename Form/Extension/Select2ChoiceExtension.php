@@ -21,11 +21,14 @@ use Symfony\Component\Form\FormView;
  * - A controller the field already declares is kept; Select2 is appended, never duplicated.
  * - The « clear » button is offered on an optional field only: clearing a required one could only
  *   end in a validation error. A field that sets `allow-clear` itself keeps its value.
+ * - Below `select2_minimum_results_for_search` options (8 by default, 2.7) the list opens without a search field:
+ *   on a phone, the keyboard no longer jumps up for three choices. A field that sets it itself keeps its value.
  */
 final class Select2ChoiceExtension extends AbstractTypeExtension
 {
     public function __construct(
         private readonly string $identifier,
+        private readonly int $minimumResultsForSearch = 8,
     ) {
     }
 
@@ -53,6 +56,7 @@ final class Select2ChoiceExtension extends AbstractTypeExtension
         }
         $attr['data-controller'] = implode(' ', $controllers);
         $attr['data-'.$this->identifier.'-allow-clear-value'] ??= true === $options['required'] ? 'false' : 'true';
+        $attr['data-'.$this->identifier.'-minimum-results-for-search-value'] ??= (string) $this->minimumResultsForSearch;
 
         $view->vars['attr'] = $attr;
     }

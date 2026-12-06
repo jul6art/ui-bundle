@@ -61,6 +61,7 @@ class UiExtension extends Extension
         if (\is_string($select2) && '' !== $select2) {
             $container->register(Select2ChoiceExtension::class)
                 ->setArgument('$identifier', $select2)
+                ->setArgument('$minimumResultsForSearch', \is_int($config['select2_minimum_results_for_search'] ?? null) ? $config['select2_minimum_results_for_search'] : 8)
                 ->addTag('form.type_extension', ['extended_type' => ChoiceType::class]);
         }
     }

@@ -217,6 +217,7 @@ controller, without a field having to remember it.
 # config/packages/ui.yaml — the default, nothing to write
 ui:
     select2_identifier: 'ui--select2'   # the controller re-exported from datatable-bundle; '' = native selects
+    select2_minimum_results_for_search: 8   # below this many options, no search field
 ```
 
 - The « clear » button is offered on an **optional** field only (`data-ui--select2-allow-clear-value`);
@@ -224,6 +225,10 @@ ui:
 - A controller the field already declares (`attr: {'data-controller': …}`) is kept, Select2 is
   appended.
 - Expanded choices (checkboxes, radios) are left alone: they are not a `<select>`.
+- A list shorter than `select2_minimum_results_for_search` (8 by default, 2.7) opens without a search
+  field: on a phone, the keyboard no longer jumps up for three choices. `0` = always a search field,
+  a negative number = never; a field sets its own with
+  `data-ui--select2-minimum-results-for-search-value`.
 
 A `<select>` written by hand in a template is the template's business: put
 `data-controller="ui--select2"` on it.
