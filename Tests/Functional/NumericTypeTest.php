@@ -76,6 +76,42 @@ final class NumericTypeTest extends FormRenderingTestCase
     }
 
     /**
+     * ⚠️ **`divisor`: integer cents in the model, an amount on screen** (2.7). The convention of the applications of
+     * this ecosystem is an integer of cents; this type kept the scalar as is, so they fell back on Symfony's
+     * `MoneyType` — and lost the add-on: the currency sign was written as text UNDER the input.
+     */
+    public function testADivisorShowsAmountsAndSubmitsIntegerCents(): void
+    {
+        $container = $this->boot();
+        $factory = $container->get('form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $factory);
+
+        $form = $factory->createBuilder(CustomMoneyType::class, 1234, ['divisor' => 100])->getForm();
+        self::assertSame('12.34', $form->createView()->vars['value']);
+
+        $form = $factory->createBuilder(CustomMoneyType::class, null, ['divisor' => 100])->getForm();
+        $form->submit('49.99');
+        self::assertTrue($form->isValid());
+        self::assertSame(4999, $form->getData(), 'An amount comes back as integer cents, rounded — never 4998.9999.');
+
+        $form = $factory->createBuilder(CustomMoneyType::class, null, ['divisor' => 100])->getForm();
+        $form->submit('');
+        self::assertNull($form->getData(), 'An empty amount stays empty, never zero.');
+    }
+
+    /** Without `divisor`, nothing changes: the scalar a `decimal` column maps to. */
+    public function testWithoutADivisorTheAmountIsKeptAsIs(): void
+    {
+        $container = $this->boot();
+        $factory = $container->get('form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $factory);
+
+        $form = $factory->createBuilder(CustomMoneyType::class)->getForm();
+        $form->submit('12.5');
+        self::assertSame(12.5, $form->getData());
+    }
+
+    /**
      * ⚠️ **PAS de contrôleur décimal**, contrairement à ses deux frères : il formate une échelle, et
      * un entier n'en a pas. L'attacher poserait une échelle de zéro sur un champ qui ne peut de
      * toute façon pas montrer de décimale — une déclaration qui ne dit rien et qu'un lecteur croit.

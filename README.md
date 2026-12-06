@@ -117,6 +117,14 @@ $builder
 `CustomMoneyType` builds on `NumberType`, not Symfony's `MoneyType`: `MoneyType` divides by 100 and
 stores integer cents, while this keeps the scalar a `decimal` column maps to.
 
+An amount stored as **integer cents** passes `divisor` (2.7): the field shows `12.34` and submits
+`1234`, rounded, and an empty field stays `null` — with the currency add-on that `MoneyType`, which
+writes its sign as text around the input, never had.
+
+```php
+$builder->add('priceCents', CustomMoneyType::class, ['currency' => 'EUR', 'divisor' => 100]);
+```
+
 A configured currency shows its symbol; one without shows its **ISO code as text**. That fallback
 is correct for a good third of the world's currencies (CHF, PLN, SEK…) and is deliberately not
 approximated — a euro sign beside a Swiss-franc amount is a reporting error, not a cosmetic one.

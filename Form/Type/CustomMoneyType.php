@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Jul6Art\UiBundle\Form\Type;
 
 use Jul6Art\UiBundle\Ui\IconSet;
+use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\NumberType;
+use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -20,6 +22,12 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Built on `NumberType` rather than Symfony's `MoneyType` for one reason: `MoneyType` divides by
  * 100 and stores integer cents. This one keeps the scalar the entity holds, which is what a
  * `decimal` column maps to, and leaves `scale` / `step` / `min` / `max` usable.
+ *
+ * ## Integer cents: `divisor` (2.7)
+ *
+ * An application that stores amounts as an integer of cents passes `divisor: 100`: the field shows `12.34` and
+ * submits `1234`, rounded — never `1233.9999` — and an empty field stays `null`. Without it, those applications fell
+ * back on `MoneyType`, whose currency sign is TEXT written around the input: it landed under the field.
  *
  * The add-on sits on the **right** — the French convention («1 000,00 €») and the side that does
  * not overlap a value aligned left.
@@ -55,13 +63,33 @@ final class CustomMoneyType extends InputGroupAddOnType
         return NumberType::class;
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
+    #[\Override]
+    public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $divisor = \is_int($options['divisor'] ?? null) ? $options['divisor'] : 1;
+
+        if (1 === $divisor) {
+            return;
+        }
+
+        $builder->addModelTransformer(new CallbackTransformer(
+            static fn (mixed $cents): ?float => is_numeric($cents) ? (float) $cents / $divisor : null,
+            static fn (mixed $amount): ?int => is_numeric($amount) ? (int) round((float) $amount * $divisor) : null,
+        ));
+    }
+
     #[\Override]
     public function configureOptions(OptionsResolver $resolver): void
     {
         parent::configureOptions($resolver);
 
-        $resolver->setDefaults(['currency' => 'EUR']);
+        $resolver->setDefaults(['currency' => 'EUR', 'divisor' => 1]);
         $resolver->setAllowedTypes('currency', 'string');
+        $resolver->setAllowedTypes('divisor', 'int');
+        $resolver->setAllowedValues('divisor', static fn (int $divisor): bool => $divisor >= 1);
     }
 
     /**
