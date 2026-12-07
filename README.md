@@ -144,6 +144,18 @@ all three were wrong.
 It attaches **no** decimal controller: that controller formats a scale, and a whole number has
 none — `IntegerType` already sets `inputmode="numeric"` for the keypad.
 
+A unit **chosen in the same form** — kilometres, hours or cycles, picked a few fields away — is
+named with `unit_from` (2.8): the add-on shows the label of the sibling's chosen option, and hides
+while none is. The page carries the sibling's HTML name; the `form--unit-from` Stimulus controller,
+shipped by `jul6art/admin-bundle` ≥ 1.52, writes the label at load and on every change. `unit`, when
+given, is the starting value.
+
+```php
+$builder
+    ->add('intervalUsage', CustomCountType::class, ['unit_from' => 'usageUnit'])
+    ->add('usageUnit', EnumType::class, ['class' => UsageUnit::class]);
+```
+
 > ⚠️ **The two DECIMAL types attach a `form--decimal` Stimulus controller that this bundle does not ship.**
 > Exposing Stimulus controllers would mean choosing AssetMapper or Encore for every consumer. Write
 > the controller in the project — thousands separator, decimal comma, keystroke filtering — reading

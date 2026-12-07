@@ -9,8 +9,11 @@ use Jul6Art\UiBundle\Form\Type\CustomMoneyType;
 use Jul6Art\UiBundle\Form\Type\CustomUnitType;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormTypeInterface;
+use Twig\Environment;
 
 #[CoversNothing]
 final class NumericTypeTest extends FormRenderingTestCase
@@ -73,6 +76,41 @@ final class NumericTypeTest extends FormRenderingTestCase
         $view = $this->view(CustomCountType::class, ['unit' => '"><script>']);
 
         self::assertSame('&quot;&gt;&lt;script&gt;', $view->vars['right_addon']);
+    }
+
+    /**
+     * **`unit_from` : l'unité choisie dans le même formulaire** (2.8). Un intervalle compté en km, en
+     * heures ou en cycles selon un champ voisin écrivait son unité dans le LIBELLÉ, ou nulle part. Le
+     * champ porte l'add-on, caché tant que rien n'est choisi, et le contrôleur `form--unit-from`
+     * (admin-bundle) reçoit le nom HTML du voisin : celui que le navigateur connaît.
+     */
+    public function testACountUnitFollowsASiblingField(): void
+    {
+        $html = $this->renderSibling(['unit_from' => 'unit']);
+
+        self::assertStringContainsString('data-controller="form--unit-from"', $html);
+        self::assertStringContainsString('data-form--unit-from-source-value="form[unit]"', $html);
+        self::assertStringContainsString('data-form--unit-from-target="unit"', $html);
+        self::assertMatchesRegularExpression('/data-form--unit-from-target="addon" style="display: none"/', $html, 'Rien n\'est choisi : l\'add-on est caché.');
+        self::assertMatchesRegularExpression('/<input[^>]+class="[^"]*pr-10/', $html, 'Le texte saisi passerait sous l\'unité.');
+    }
+
+    /** Une unité de départ, quand l'appelant la connaît, s'affiche d'emblée : le contrôleur la remplacera au premier choix. */
+    public function testASiblingUnitStartsFromTheGivenUnit(): void
+    {
+        $html = $this->renderSibling(['unit_from' => 'unit', 'unit' => 'km']);
+
+        self::assertStringNotContainsString('display: none', $html);
+        self::assertMatchesRegularExpression('/data-form--unit-from-target="unit">\s*km\s*</', $html);
+    }
+
+    /** Sans `unit_from`, rien ne change : ni contrôleur, ni nom de voisin. */
+    public function testAFixedUnitWiresNoController(): void
+    {
+        $html = $this->renderSibling(['unit' => 'h']);
+
+        self::assertStringNotContainsString('form--unit-from', $html);
+        self::assertStringContainsString('h', $html);
     }
 
     /**
@@ -289,5 +327,27 @@ final class NumericTypeTest extends FormRenderingTestCase
         $attr = $view->vars['attr'];
         self::assertIsArray($attr);
         self::assertSame('2', $attr['data-form--decimal-decimals-value']);
+    }
+
+    /**
+     * Le champ de nombre rendu dans un formulaire qui porte aussi son voisin, `unit`.
+     *
+     * @param array<string, mixed> $options
+     */
+    private function renderSibling(array $options): string
+    {
+        $container = $this->boot();
+        $factory = $container->get('form.factory');
+        self::assertInstanceOf(FormFactoryInterface::class, $factory);
+        $twig = $container->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+
+        $view = $factory->createNamedBuilder('form', FormType::class)
+            ->add('unit', ChoiceType::class, ['choices' => ['km' => 'KM', 'heures' => 'HOURS'], 'placeholder' => '—', 'required' => false])
+            ->add('distance', CustomCountType::class, $options)
+            ->getForm()
+            ->createView();
+
+        return $twig->createTemplate('{{ form_widget(form.distance) }}')->render(['form' => $view]);
     }
 }

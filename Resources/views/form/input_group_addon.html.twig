@@ -6,11 +6,13 @@
     own theme AFTER this one and redeclares `input_group_addon_widget`; Symfony resolves the last
     definition, so nothing here needs changing.
 
-    Two front-end pieces are the project's to provide, and both fail silently when absent:
+    Three front-end pieces are the project's to provide, and all fail silently when absent:
       - `form--password` — the Stimulus controller that makes the reveal button do something.
         Without it the button renders and clicking it does nothing.
       - `form--decimal` — attached by CustomMoneyType / CustomUnitType. Without it the field is a
         plain number input: no thousands separators, no keystroke filtering.
+      - `form--unit-from` — attached by CustomCountType's `unit_from` (jul6art/admin-bundle ≥ 1.52
+        ships it). Without it the add-on keeps its server value: `unit`, or hidden.
 
     `|raw` on the add-ons is intentional: they are markup, coming from `ui.icons` — the
     application's own configuration, at the same trust level as this template. Values derived from
@@ -46,8 +48,11 @@
         {% set inputType = 'email' %}
     {% endif %}
 
+    {# CustomCountType's `unit_from`: the HTML name of the sibling field whose chosen option labels
+       the right add-on. The add-on is always written then, hidden while it is empty. #}
+    {% set unitFrom = unit_from|default(null) %}
     {% set hasLeftAddon = left_addon is defined and left_addon is not empty %}
-    {% set hasRightAddon = right_addon is defined and right_addon is not empty %}
+    {% set hasRightAddon = (right_addon is defined and right_addon is not empty) or unitFrom is not null %}
 
     {# The name of a `button` add-on — an icon alone has none (axe `button-name`, critical): the
        `*_label` option, or for the password reveal button its own, shipped by this bundle. #}
@@ -69,7 +74,8 @@
         ~ (hasLeftAddon ? ' pl-10' : '')
         ~ (hasRightAddon ? ' pr-10' : ''))|trim }) %}
 
-    <div class="relative w-full"{{ inputType == 'password' ? ' data-controller="form--password"' : '' }}>
+    {% set controllers = (inputType == 'password' ? ['form--password'] : [])|merge(unitFrom is not null ? ['form--unit-from'] : []) %}
+    <div class="relative w-full"{% if controllers is not empty %} data-controller="{{ controllers|join(' ') }}"{% endif %}{% if unitFrom is not null %} data-form--unit-from-source-value="{{ unitFrom }}"{% endif %}>
 
         {% if hasLeftAddon %}
             <div class="absolute inset-y-0 left-0 flex">
@@ -88,13 +94,14 @@
         <input type="{{ inputType }}" {{ block('widget_attributes') }} {% if form.vars.value is not empty %}value="{{ form.vars.value }}"{% endif %}/>
 
         {% if hasRightAddon %}
-            <div class="absolute inset-y-0 right-0 flex">
+            {# `style`, not a `hidden` class: this bundle cannot count on the consumer's Tailwind generating one. #}
+            <div class="absolute inset-y-0 right-0 flex"{% if unitFrom is not null %} data-form--unit-from-target="addon"{% if right_addon is empty %} style="display: none"{% endif %}{% endif %}>
                 {% if right_type == 'button' %}
                     <button type="button" class="flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"{{ inputType == 'password' ? ' data-form--password-toggle="toggle" data-action="form--password#toggle" tabindex="-1"' : '' }}{% if rightLabel %} aria-label="{{ rightLabel }}"{% endif %}>
                         {{ right_addon|raw }}
                     </button>
                 {% else %}
-                    <span class="flex items-center px-3 text-slate-400">
+                    <span class="flex items-center px-3 text-slate-400"{% if unitFrom is not null %} data-form--unit-from-target="unit"{% endif %}>
                         {{ right_addon|raw }}
                     </span>
                 {% endif %}
