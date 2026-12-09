@@ -43,7 +43,7 @@
 
     {% if 'password' in form.vars.block_prefixes %}
         {% set inputType = 'password' %}
-        {% set attr = attr|merge({'data-form--password-target': 'input', class: (attr.class|default('') ~ ' form-password')|trim})%}
+        {% set attr = attr|merge({'data-form--password-target': 'input', class: (attr.class|default('') ~ ' form-password')|trim}) %}
     {% elseif 'email' in form.vars.block_prefixes %}
         {% set inputType = 'email' %}
     {% endif %}
@@ -70,9 +70,7 @@
         le projet passe en option (`form-control`), et le champ sortirait sans bordure ni fond —
         blanc sur blanc, HTML parfaitement valide, rien en console.
     #}
-    {% set attr = attr|merge({ class: (attr.class|default('')
-        ~ (hasLeftAddon ? ' pl-10' : '')
-        ~ (hasRightAddon ? ' pr-10' : ''))|trim }) %}
+    {% set attr = attr|merge({class: (attr.class|default('') ~ (hasLeftAddon ? ' pl-10' : '') ~ (hasRightAddon ? ' pr-10' : ''))|trim}) %}
 
     {% set controllers = (inputType == 'password' ? ['form--password'] : [])|merge(unitFrom is not null ? ['form--unit-from'] : []) %}
     <div class="relative w-full"{% if controllers is not empty %} data-controller="{{ controllers|join(' ') }}"{% endif %}{% if unitFrom is not null %} data-form--unit-from-source-value="{{ unitFrom }}"{% endif %}>
