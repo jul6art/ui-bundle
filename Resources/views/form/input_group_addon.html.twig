@@ -39,26 +39,26 @@
     du champ.
 #}
 {% block input_group_addon_widget %}
-    {% set inputType = 'text' %}
+    {% set input_type = 'text' %}
 
     {% if 'password' in form.vars.block_prefixes %}
-        {% set inputType = 'password' %}
+        {% set input_type = 'password' %}
         {% set attr = attr|merge({'data-form--password-target': 'input', class: (attr.class|default('') ~ ' form-password')|trim}) %}
     {% elseif 'email' in form.vars.block_prefixes %}
-        {% set inputType = 'email' %}
+        {% set input_type = 'email' %}
     {% endif %}
 
     {# CustomCountType's `unit_from`: the HTML name of the sibling field whose chosen option labels
        the right add-on. The add-on is always written then, hidden while it is empty. #}
-    {% set unitFrom = unit_from|default(null) %}
-    {% set hasLeftAddon = left_addon is defined and left_addon is not empty %}
-    {% set hasRightAddon = (right_addon is defined and right_addon is not empty) or unitFrom is not null %}
+    {% set unit_from_name = unit_from|default(null) %}
+    {% set has_left_addon = left_addon is defined and left_addon is not empty %}
+    {% set has_right_addon = (right_addon is defined and right_addon is not empty) or unit_from_name is not null %}
 
     {# The name of a `button` add-on — an icon alone has none (axe `button-name`, critical): the
        `*_label` option, or for the password reveal button its own, shipped by this bundle. #}
-    {% set revealLabel = inputType == 'password' ? 'password.reveal'|trans({}, 'UiBundle') : null %}
-    {% set leftLabel = left_label is defined and left_label is not null ? left_label|trans : revealLabel %}
-    {% set rightLabel = right_label is defined and right_label is not null ? right_label|trans : revealLabel %}
+    {% set reveal_label = input_type == 'password' ? 'password.reveal'|trans({}, 'UiBundle') : null %}
+    {% set left_label_text = left_label is defined and left_label is not null ? left_label|trans : reveal_label %}
+    {% set right_label_text = right_label is defined and right_label is not null ? right_label|trans : reveal_label %}
 
     {#
         ⚠️ La gouttière n'est pas décorative : un add-on est posé en `absolute`, donc il RECOUVRE
@@ -70,15 +70,15 @@
         le projet passe en option (`form-control`), et le champ sortirait sans bordure ni fond —
         blanc sur blanc, HTML parfaitement valide, rien en console.
     #}
-    {% set attr = attr|merge({class: (attr.class|default('') ~ (hasLeftAddon ? ' pl-10' : '') ~ (hasRightAddon ? ' pr-10' : ''))|trim}) %}
+    {% set attr = attr|merge({class: (attr.class|default('') ~ (has_left_addon ? ' pl-10' : '') ~ (has_right_addon ? ' pr-10' : ''))|trim}) %}
 
-    {% set controllers = (inputType == 'password' ? ['form--password'] : [])|merge(unitFrom is not null ? ['form--unit-from'] : []) %}
-    <div class="relative w-full"{% if controllers is not empty %} data-controller="{{ controllers|join(' ') }}"{% endif %}{% if unitFrom is not null %} data-form--unit-from-source-value="{{ unitFrom }}"{% endif %}>
+    {% set controllers = (input_type == 'password' ? ['form--password'] : [])|merge(unit_from_name is not null ? ['form--unit-from'] : []) %}
+    <div class="relative w-full"{% if controllers is not empty %} data-controller="{{ controllers|join(' ') }}"{% endif %}{% if unit_from_name is not null %} data-form--unit-from-source-value="{{ unit_from_name }}"{% endif %}>
 
-        {% if hasLeftAddon %}
+        {% if has_left_addon %}
             <div class="absolute inset-y-0 left-0 flex">
                 {% if left_type == 'button' %}
-                    <button type="button" class="flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"{{ inputType == 'password' ? ' data-form--password-toggle="toggle" data-action="form--password#toggle" tabindex="-1"' : '' }}{% if leftLabel %} aria-label="{{ leftLabel }}"{% endif %}>
+                    <button type="button" class="flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"{{ input_type == 'password' ? ' data-form--password-toggle="toggle" data-action="form--password#toggle" tabindex="-1"' : '' }}{% if left_label_text %} aria-label="{{ left_label_text }}"{% endif %}>
                         {{ left_addon|raw }}
                     </button>
                 {% else %}
@@ -89,17 +89,17 @@
             </div>
         {% endif %}
 
-        <input type="{{ inputType }}" {{ block('widget_attributes') }} {% if form.vars.value is not empty %}value="{{ form.vars.value }}"{% endif %}/>
+        <input type="{{ input_type }}" {{ block('widget_attributes') }} {% if form.vars.value is not empty %}value="{{ form.vars.value }}"{% endif %}/>
 
-        {% if hasRightAddon %}
+        {% if has_right_addon %}
             {# `style`, not a `hidden` class: this bundle cannot count on the consumer's Tailwind generating one. #}
-            <div class="absolute inset-y-0 right-0 flex"{% if unitFrom is not null %} data-form--unit-from-target="addon"{% if right_addon is empty %} style="display: none"{% endif %}{% endif %}>
+            <div class="absolute inset-y-0 right-0 flex"{% if unit_from_name is not null %} data-form--unit-from-target="addon"{% if right_addon is empty %} style="display: none"{% endif %}{% endif %}>
                 {% if right_type == 'button' %}
-                    <button type="button" class="flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"{{ inputType == 'password' ? ' data-form--password-toggle="toggle" data-action="form--password#toggle" tabindex="-1"' : '' }}{% if rightLabel %} aria-label="{{ rightLabel }}"{% endif %}>
+                    <button type="button" class="flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"{{ input_type == 'password' ? ' data-form--password-toggle="toggle" data-action="form--password#toggle" tabindex="-1"' : '' }}{% if right_label_text %} aria-label="{{ right_label_text }}"{% endif %}>
                         {{ right_addon|raw }}
                     </button>
                 {% else %}
-                    <span class="flex items-center px-3 text-slate-400"{% if unitFrom is not null %} data-form--unit-from-target="unit"{% endif %}>
+                    <span class="flex items-center px-3 text-slate-400"{% if unit_from_name is not null %} data-form--unit-from-target="unit"{% endif %}>
                         {{ right_addon|raw }}
                     </span>
                 {% endif %}
