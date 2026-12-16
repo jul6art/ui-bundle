@@ -91,8 +91,8 @@ final class NumericTypeTest extends FormRenderingTestCase
         self::assertStringContainsString('data-controller="form--unit-from"', $html);
         self::assertStringContainsString('data-form--unit-from-source-value="form[unit]"', $html);
         self::assertStringContainsString('data-form--unit-from-target="unit"', $html);
-        self::assertMatchesRegularExpression('/data-form--unit-from-target="addon" style="display: none"/', $html, 'Rien n\'est choisi : l\'add-on est caché.');
-        self::assertMatchesRegularExpression('/<input[^>]+class="[^"]*pr-10/', $html, 'Le texte saisi passerait sous l\'unité.');
+        self::assertMatchesRegularExpression('/data-form--unit-from-target="addon" style="display: none"/', $html, "Rien n'est choisi : l'add-on est caché.");
+        self::assertMatchesRegularExpression('/<input[^>]+class="[^"]*pr-10/', $html, "Le texte saisi passerait sous l'unité.");
     }
 
     /** Une unité de départ, quand l'appelant la connaît, s'affiche d'emblée : le contrôleur la remplacera au premier choix. */

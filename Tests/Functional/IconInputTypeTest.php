@@ -67,7 +67,7 @@ final class IconInputTypeTest extends FormRenderingTestCase
     {
         $view = $this->view($type);
 
-        self::assertNotNull($view->vars[$side.'_addon'] ?? null, 'L\'add-on doit être posé du côté déclaré.');
+        self::assertNotNull($view->vars[$side.'_addon'] ?? null, "L'add-on doit être posé du côté déclaré.");
         self::assertNull($view->vars[('left' === $side ? 'right' : 'left').'_addon'] ?? null, 'Et sur ce seul côté.');
     }
 
@@ -104,15 +104,15 @@ final class IconInputTypeTest extends FormRenderingTestCase
         self::assertStringContainsString(
             'flex items-center px-3',
             $html,
-            'L\'add-on doit porter son propre rembourrage et son propre centrage : sans eux, la '
-            .'zone tapable est celle de l\'icône — 20 × 24 mesurés.',
+            "L'add-on doit porter son propre rembourrage et son propre centrage : sans eux, la "
+            ."zone tapable est celle de l'icône — 20 × 24 mesurés.",
         );
 
         self::assertStringNotContainsString(
             'flex items-center '.('left' === $side ? 'pl-3' : 'pr-3').'"',
             $html,
-            'Le PARENT ne doit plus centrer ni rembourrer : c\'est `items-center` sur le parent qui '
-            .'empêchait le bouton de s\'étirer sur la hauteur du champ, et le rembourrage doit vivre '
+            "Le PARENT ne doit plus centrer ni rembourrer : c'est `items-center` sur le parent qui "
+            ."empêchait le bouton de s'étirer sur la hauteur du champ, et le rembourrage doit vivre "
             .'là où vit la cible.',
         );
     }
@@ -141,7 +141,7 @@ final class IconInputTypeTest extends FormRenderingTestCase
 
         self::assertStringContainsString('<input', $html);
         self::assertStringNotContainsString('fa-envelope', $html);
-        self::assertStringNotContainsString('right-0', $html, 'Pas de boîte vide à la place de l\'icône retirée.');
+        self::assertStringNotContainsString('right-0', $html, "Pas de boîte vide à la place de l'icône retirée.");
     }
 
     /**
@@ -252,7 +252,7 @@ final class IconInputTypeTest extends FormRenderingTestCase
         $html = $this->render($type);
 
         self::assertStringContainsString('text-slate-400', $html);
-        self::assertStringNotContainsString('text-gray-', $html, 'La palette `gray` n\'est utilisée nulle part dans cet écosystème.');
+        self::assertStringNotContainsString('text-gray-', $html, "La palette `gray` n'est utilisée nulle part dans cet écosystème.");
     }
 
     /**
@@ -274,7 +274,7 @@ final class IconInputTypeTest extends FormRenderingTestCase
         self::assertMatchesRegularExpression(
             '/<input[^>]*class="[^"]*'.$expected.'/',
             $html,
-            \sprintf('L\'`<input>` doit réserver %s pour son add-on %s.', $expected, $side),
+            \sprintf("L'`<input>` doit réserver %s pour son add-on %s.", $expected, $side),
         );
     }
 
